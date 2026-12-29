@@ -1,6 +1,6 @@
-# Portfolio_Mulei
+# David Mulei Kyalo
 
-System administrator and software engineering portfolio for David Kyalo.
+Portfolio for David Mulei Kyalo, software developer and systems administrator.
 
 ## Run locally
 
