@@ -6,6 +6,7 @@ import { mountSystemScene } from './scene.js'
 import SiteNav from './SiteNav.jsx'
 import Reviews from './Reviews.jsx'
 import Contact from './Contact.jsx'
+import SwapButton from './SwapButton.jsx'
 import { EMAIL, practices, chapters } from './content.js'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -307,7 +308,7 @@ export default function App() {
                 <p className="about-note" data-appear>
                   Plain documentation, small changes, and a system that can be restored. A clever setup that nobody can explain is not finished.
                 </p>
-                <a className="button about-more" href="/about/" data-appear>More about me</a>
+                <SwapButton className="about-more" href="/about/" data-appear>More about me</SwapButton>
               </div>
               <div className="about-rail">
                 <article data-appear>
