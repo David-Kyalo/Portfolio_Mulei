@@ -20,7 +20,8 @@ a { color: inherit; text-decoration: none; }
 button, a { font: inherit; }
 img, canvas { max-width: 100%; }
 
-.page { overflow-x: clip; }
+.page { display: flex; flex-direction: column; min-height: 100vh; overflow-x: clip; }
+.page > main { flex: 1; }
 
 .loader {
   position: fixed;
@@ -55,12 +56,52 @@ img, canvas { max-width: 100%; }
 }
 
 .hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 40px;
   align-items: center;
   min-height: 100svh;
   padding: 120px 6vw 64px;
+  background: #050505;
+  color: #f5f4f0;
+}
+/* The cover art is 4 by 6 grid cells, with lines half a cell in from each edge. */
+.hero-backdrop {
+  --cell: min(22svh, 12.5vw);
+  --art-top: calc(50% - var(--cell) * 3);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.hero-backdrop::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--art-top) - var(--cell) * 3.5);
+  right: calc(var(--cell) * -0.5);
+  width: calc(100% + var(--cell));
+  height: calc(var(--cell) * 16);
+  background-image:
+    linear-gradient(to left, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  background-position: right top;
+}
+.hero-backdrop img {
+  position: absolute;
+  top: var(--art-top);
+  right: 0;
+  width: calc(var(--cell) * 4);
+  max-width: none;
+  height: calc(var(--cell) * 6);
+  --fade: linear-gradient(to right, transparent, #000 16%), linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent);
+  -webkit-mask-image: var(--fade);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--fade);
+  mask-composite: intersect;
 }
 .chip {
   display: inline-flex;
@@ -75,9 +116,9 @@ img, canvas { max-width: 100%; }
   font-size: 0.85rem;
 }
 h1, h2, h3 { margin: 0; letter-spacing: -0.045em; font-weight: 600; }
-h1 { font-size: clamp(2.8rem, 6vw, 5.4rem); line-height: 0.98; max-width: 11ch; }
-h1 span { color: #8b8f88; }
-h2 { font-size: clamp(2.2rem, 4.5vw, 4rem); line-height: 1.02; }
+.hero h1 { font-size: clamp(2.8rem, 6vw, 5.4rem); line-height: 0.98; max-width: 11ch; }
+.hero h1 span { color: #8b8f88; }
+h2, .heading { font-size: clamp(2.2rem, 4.5vw, 4rem); line-height: 1.02; }
 .lede, .section-copy, .about-note, .practice-copy p, .chapter p {
   color: var(--muted);
   line-height: 1.55;
@@ -101,30 +142,19 @@ h2 { font-size: clamp(2.2rem, 4.5vw, 4rem); line-height: 1.02; }
   color: var(--ink);
   border: 1px solid var(--line);
 }
-.hero-stage {
-  position: relative;
-  min-height: 520px;
-  border-radius: 28px;
-  background:
-    radial-gradient(circle at 30% 20%, rgba(125, 206, 160, 0.16), transparent 36%),
-    var(--stage);
-  overflow: hidden;
+.hero-copy { max-width: 46vw; min-width: 0; }
+.hero .chip {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(245, 244, 240, 0.72);
 }
-.hero-stage canvas { display: block; width: 100%; height: 520px; }
-.stage-label {
-  position: absolute;
-  left: 16px;
-  bottom: 16px;
-  margin: 0;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: rgba(244, 241, 234, 0.92);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 0.75rem;
-}
+.hero .lede { color: rgba(245, 244, 240, 0.7); }
+.hero .liquid-button { --ink: #f5f4f0; color: #161816; }
+.hero :focus-visible { outline-color: #7dcea0; }
 
 .section { padding: 88px 6vw; scroll-margin-top: 96px; }
-.hero { scroll-margin-top: 96px; }
+.page-section { padding-top: 140px; }
+.page-next { margin-top: 48px; }
 .section-copy { max-width: 46ch; }
 .chapter-grid {
   display: grid;
@@ -143,8 +173,8 @@ h2 { font-size: clamp(2.2rem, 4.5vw, 4rem); line-height: 1.02; }
   color: var(--signal);
   font-size: 0.8rem;
 }
-.chapter h3 { margin: 18px 0 10px; font-size: 1.45rem; }
-.practice-section { padding-bottom: 40px; }
+.chapter h2 { margin: 18px 0 10px; font-size: 1.45rem; }
+.practice-section { padding-bottom: 88px; }
 .practice-intro {
   display: flex;
   flex-direction: column;
@@ -155,7 +185,7 @@ h2 { font-size: clamp(2.2rem, 4.5vw, 4rem); line-height: 1.02; }
   text-align: center;
 }
 .practice-intro .chip { align-self: center; }
-.practice-intro h2 { max-width: 16ch; }
+.practice-intro .heading { max-width: 16ch; }
 .practice-stack {
   display: flex;
   flex-direction: column;
@@ -195,7 +225,7 @@ h2 { font-size: clamp(2.2rem, 4.5vw, 4rem); line-height: 1.02; }
   font-family: "IBM Plex Mono", monospace;
   font-size: 0.85rem;
 }
-.practice-copy h3 {
+.practice-copy h2 {
   margin: 0;
   font-size: clamp(1.8rem, 3vw, 2.6rem);
   line-height: 1.1;
@@ -376,6 +406,16 @@ h2 { font-size: clamp(2.2rem, 4.5vw, 4rem); line-height: 1.02; }
   background: var(--stage);
   color: var(--paper);
 }
+.portrait-photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 40% 0%;
+  transform-origin: 40% 10%;
+}
 .about-portrait-inner {
   position: relative;
   display: flex;
@@ -383,62 +423,20 @@ h2 { font-size: clamp(2.2rem, 4.5vw, 4rem); line-height: 1.02; }
   justify-content: flex-end;
   height: 100%;
   min-height: 520px;
-  padding: 36px;
-  overflow: hidden;
-  transform-origin: center center;
-  background:
-    radial-gradient(circle at 70% 18%, rgba(125, 206, 160, 0.22), transparent 34%),
-    radial-gradient(circle at 20% 80%, rgba(231, 161, 90, 0.16), transparent 30%),
-    var(--stage);
+  padding: 28px 32px 32px;
+  background: linear-gradient(0deg, rgba(18, 22, 20, 0.95), rgba(18, 22, 20, 0.82) 150px, transparent 290px);
 }
-.portrait-grid,
-.portrait-glow {
-  position: absolute;
-  pointer-events: none;
-}
-.portrait-grid {
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(243, 240, 232, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(243, 240, 232, 0.07) 1px, transparent 1px);
-  background-size: 28px 28px;
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent 78%);
-}
-.portrait-glow {
-  top: -40px;
-  right: -30px;
-  width: 240px;
-  height: 240px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(125, 206, 160, 0.34), transparent 68%);
-  transform: translate3d(0, 0, 0);
-}
-.about-portrait.is-live .portrait-glow {
-  animation: portrait-drift 9s ease-in-out infinite alternate;
-}
-@keyframes portrait-drift {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-48px, 36px, 0); }
-}
-.portrait-kicker,
-.portrait-mark,
-.portrait-name,
-.portrait-status { position: relative; z-index: 1; }
 .portrait-kicker,
 .portrait-status {
   font-family: "IBM Plex Mono", monospace;
   font-size: 0.78rem;
   letter-spacing: 0.04em;
 }
-.portrait-kicker { margin: 0 0 auto; color: #b7c4bc; }
-.portrait-mark {
-  margin: 0;
-  font-size: clamp(5rem, 10vw, 8rem);
-  line-height: 0.8;
-  letter-spacing: -0.08em;
-  font-weight: 600;
+.portrait-kicker {
+  margin: 0 0 6px;
+  color: #7dcea0;
 }
-.portrait-name { margin: 16px 0 22px; font-size: 1.15rem; }
+.portrait-name { margin: 0 0 14px; font-size: 1.25rem; font-weight: 500; }
 .portrait-status {
   display: grid;
   gap: 10px;
@@ -505,18 +503,25 @@ h2 { font-size: clamp(2.2rem, 4.5vw, 4rem); line-height: 1.02; }
   .about-quote, .about-portrait, .about-portrait-inner { min-height: 0; }
   .about-quote { padding: 48px 24px 24px; }
   .about-rail { grid-template-columns: 1fr; gap: 4px; }
-  .about-portrait, .about-portrait-inner { min-height: 420px; }
+  .about-portrait { width: 100%; max-width: 520px; justify-self: center; aspect-ratio: 2 / 3; }
+  .about-portrait-inner {
+    position: absolute;
+    inset: 0;
+    padding: 24px;
+    background: linear-gradient(0deg, rgba(18, 22, 20, 0.95), rgba(18, 22, 20, 0.82) 130px, transparent 230px);
+  }
   .quote-mark { left: 16px; }
-  .hero { padding-top: 108px; min-height: auto; }
-  .hero-stage, .hero-stage canvas { min-height: 360px; height: 360px; }
+  .hero { --cell: min(27vw, 170px); padding-top: calc(100px + var(--cell) * 2.1); min-height: auto; }
+  .hero-backdrop { --cell: inherit; --art-top: calc(100px - var(--cell) * 2); }
+  .hero-copy { max-width: none; }
+  .page-section { padding-top: 108px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .loader { display: none; }
   .loader-bar { animation: none; }
   html { scroll-behavior: auto; }
-  .about-portrait-inner { transform: none; }
-  .about-portrait.is-live .portrait-glow,
+  .portrait-photo { transform: none; }
   .about-portrait.is-live .portrait-status span { animation: none; }
   .practice-card { opacity: 1 !important; }
 }

@@ -19,8 +19,8 @@ export function Roll({ children }) {
   )
 }
 
-// `links` maps each destination to an href. In-page links go through `onNavigate`.
-export default function SiteNav({ links, current, onNavigate }) {
+// `links` maps each destination to an href.
+export default function SiteNav({ links, current }) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
@@ -32,10 +32,7 @@ export default function SiteNav({ links, current, onNavigate }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [menuOpen])
 
-  const handleClick = (event) => {
-    setMenuOpen(false)
-    if (onNavigate && event.currentTarget.getAttribute('href').startsWith('#')) onNavigate(event)
-  }
+  const handleClick = () => setMenuOpen(false)
 
   const linkProps = (key) => ({
     href: links[key],
@@ -48,9 +45,9 @@ export default function SiteNav({ links, current, onNavigate }) {
       <div className="ab-box ab-header-brand"><Brand href={links.home} onClick={handleClick} /></div>
       <nav className={`ab-box ab-nav${menuOpen ? ' is-open' : ''}`} id="ab-nav" aria-label="Primary">
         <a {...linkProps('home')}><Roll>Home</Roll></a>
+        <a {...linkProps('about')}><Roll>About</Roll></a>
         <a {...linkProps('work')}><Roll>Work</Roll></a>
         <a {...linkProps('practice')}><Roll>Practice</Roll></a>
-        <a {...linkProps('about')}><Roll>About</Roll></a>
         {reviews.length > 0 && <a {...linkProps('reviews')}><Roll>Reviews</Roll></a>}
         <a className="ab-nav-contact" {...linkProps('contact')}><Roll>Contact</Roll></a>
       </nav>

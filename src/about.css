@@ -197,6 +197,7 @@
 .ab-note h2 { max-width: 16ch; font-size: clamp(3.6rem, 7.5vw, 7.5rem); }
 
 /* Practice */
+.ab-practice { margin-bottom: var(--ab-space); }
 .ab-practice-inner {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -259,7 +260,7 @@
 
 /* Footer */
 .ab-footer { padding: 88px var(--ab-gutter) 24px; background: var(--ab-dark); color: var(--ab-light); }
-.ab-footer-top { display: grid; grid-template-columns: 40% 1fr; align-items: start; margin-bottom: clamp(80px, 12vw, 180px); }
+.ab-footer-top { display: grid; grid-template-columns: 40% 1fr; align-items: start; margin-bottom: clamp(32px, 4vw, 56px); }
 .ab-footer .ab-brand { justify-self: start; }
 .ab-footer .ab-brand-mark { background: var(--ab-light); color: var(--ab-dark); }
 .ab-footer-cols { display: flex; justify-content: space-between; gap: 32px; }

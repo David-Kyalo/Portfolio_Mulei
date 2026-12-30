@@ -114,7 +114,7 @@ export default function Reviews() {
     <section className="reviews" id="reviews" ref={rootRef} aria-labelledby="reviews-title">
       <div className="reviews-stage">
         <p className="reviews-kicker">Reviews</p>
-        <h2 id="reviews-title">The work,<br />in their words</h2>
+        <h1 id="reviews-title">The work,<br />in their words</h1>
         {hasSamples && <p className="reviews-note">Sample cards. Real reviews will go here.</p>}
       </div>
       <div className="reviews-track">

@@ -1,0 +1,64 @@
+.liquid-button {
+  --liquid-size: 48px;
+  --liquid-overlap: 6px;
+  --liquid-travel: 14px;
+  --liquid-motion: 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  /* Reserve room for the circle's travel so neighbours stay put. */
+  margin-right: var(--liquid-travel);
+  border-radius: 999px;
+  color: var(--paper);
+  isolation: isolate;
+}
+.liquid-defs { position: absolute; width: 0; height: 0; }
+
+.liquid-shape { position: absolute; inset: 0; z-index: -1; }
+.liquid-shape span { position: absolute; background: var(--ink); border-radius: 999px; }
+.liquid-body { inset: 0 calc(var(--liquid-size) - var(--liquid-overlap)) 0 0; }
+.liquid-drop { top: 0; right: 0; width: var(--liquid-size); height: var(--liquid-size); }
+.liquid-bridge {
+  top: 14%;
+  right: calc(var(--liquid-size) / 2);
+  width: var(--liquid-size);
+  height: 72%;
+  transition: transform 0.5s cubic-bezier(0.3, 0.4, 0.3, 1);
+}
+
+.liquid-label {
+  display: inline-flex;
+  align-items: center;
+  height: var(--liquid-size);
+  padding: 0 26px;
+  white-space: nowrap;
+}
+.liquid-icon {
+  display: grid;
+  place-items: center;
+  width: var(--liquid-size);
+  height: var(--liquid-size);
+  margin-left: calc(var(--liquid-overlap) * -1);
+}
+.liquid-icon svg { width: 20px; height: 20px; transform: rotate(-45deg); }
+.liquid-drop, .liquid-icon, .liquid-icon svg { transition: transform var(--liquid-motion); }
+
+.liquid-button:focus-visible .liquid-drop,
+.liquid-button:focus-visible .liquid-icon { transform: translateX(var(--liquid-travel)); }
+.liquid-button:focus-visible .liquid-icon svg { transform: rotate(0deg); }
+.liquid-button:focus-visible .liquid-bridge { transform: translateX(calc(var(--liquid-travel) / 2)) scaleY(0); }
+
+@media (hover: hover) {
+  .liquid-button:hover .liquid-drop,
+  .liquid-button:hover .liquid-icon { transform: translateX(var(--liquid-travel)); }
+  .liquid-button:hover .liquid-icon svg { transform: rotate(0deg); }
+  .liquid-button:hover .liquid-bridge { transform: translateX(calc(var(--liquid-travel) / 2)) scaleY(0); }
+}
+
+@media (max-width: 480px) {
+  .liquid-label { padding: 0 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-button * { transition: none !important; }
+}

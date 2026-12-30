@@ -1,36 +1,27 @@
-import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { routes } from './src/routes.js'
 
-const page = (path) => fileURLToPath(new URL(path, import.meta.url))
-
-// Vite's dev and preview servers would otherwise serve the home page for /about.
-const aboutRedirect = {
-  name: 'about-redirect',
-  configureServer: (server) => redirectAbout(server),
-  configurePreviewServer: (server) => redirectAbout(server),
-}
-
-function redirectAbout(server) {
-  server.middlewares.use((req, res, next) => {
-    if (req.url === '/about' || req.url.startsWith('/about?')) {
-      res.statusCode = 301
-      res.setHeader('Location', req.url.replace('/about', '/about/'))
-      res.end()
-      return
-    }
-    next()
-  })
+// Emit a real HTML file for every page so direct visits work on static hosts.
+const staticRoutes = {
+  name: 'static-routes',
+  apply: 'build',
+  enforce: 'post',
+  generateBundle(_, bundle) {
+    const html = String(bundle['index.html'].source)
+    Object.values(routes).forEach(({ path, title, description }) => {
+      if (path === '/') return
+      this.emitFile({
+        type: 'asset',
+        fileName: `${path.slice(1)}index.html`,
+        source: html
+          .replace(/<title>.*?<\/title>/, `<title>${title}</title>`)
+          .replace(/(name="description"\s+content=")[^"]*/, `$1${description}`),
+      })
+    })
+  },
 }
 
 export default defineConfig({
-  plugins: [react(), aboutRedirect],
-  build: {
-    rollupOptions: {
-      input: {
-        main: page('./index.html'),
-        about: page('./about/index.html'),
-      },
-    },
-  },
+  plugins: [react(), staticRoutes],
 })

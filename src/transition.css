@@ -1,0 +1,18 @@
+.view { min-height: 100vh; background: var(--paper); outline: none; }
+
+.views.is-transitioning {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  background: #1c1c1b;
+}
+.view.is-framed {
+  position: fixed;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}

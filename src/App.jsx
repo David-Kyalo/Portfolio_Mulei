@@ -1,356 +1,193 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Lenis from 'lenis'
-import { mountSystemScene } from './scene.js'
 import SiteNav from './SiteNav.jsx'
+import AboutPage from './AboutPage.jsx'
 import Reviews from './Reviews.jsx'
 import Contact from './Contact.jsx'
-import SwapButton from './SwapButton.jsx'
-import { EMAIL, practices, chapters } from './content.js'
+import { HomePage, WorkPage, PracticePage, PageShell } from './pages.jsx'
+import { routes, paths, routeFor } from './routes.js'
+import { lockScroll, prefersReducedMotion, refreshScroll, resetScroll, scrollToY, startSmoothScroll } from './scroll.js'
+import './transition.css'
 
-gsap.registerPlugin(ScrollTrigger)
+const pages = {
+  home: HomePage,
+  work: WorkPage,
+  practice: PracticePage,
+  about: AboutPage,
+  reviews: () => <PageShell><Reviews /></PageShell>,
+  contact: () => <PageShell><Contact /></PageShell>,
+}
 
-const navLinks = { home: '#top', work: '#work', practice: '#practice', about: '/about/', reviews: '#reviews', contact: '#contact' }
+const FRAME_SCALE = 0.82
+const FRAME_GAP = 0.16
 
-function Words({ text, as: Tag = 'p', className = '' }) {
-  return (
-    <Tag className={className} data-words aria-label={text}>
-      {text.split(' ').map((word, index) => (
-        <span className="word" aria-hidden="true" key={`${word}-${index}`}>
-          {word}
-        </span>
-      ))}
-    </Tag>
-  )
+function currentRoute() {
+  // Old links such as /#work now point at their own page.
+  const legacy = window.location.hash.slice(1)
+  if (window.location.pathname === '/' && legacy !== 'home' && Object.hasOwn(routes, legacy)) {
+    window.history.replaceState(null, '', paths[legacy])
+  }
+  return routeFor(window.location.pathname) ?? 'home'
+}
+
+function frame(view, scrollTop = 0) {
+  view.classList.add('is-framed')
+  view.scrollTop = scrollTop
+}
+
+function unframe(view) {
+  view.classList.remove('is-framed')
+  view.removeAttribute('style')
+  view.scrollTop = 0
 }
 
 export default function App() {
-  const [ready, setReady] = useState(false)
-  const [copied, setCopied] = useState(false)
-  const canvasRef = useRef(null)
-  const heroRef = useRef(null)
+  const [initial] = useState(currentRoute)
+  const [views, setViews] = useState([{ id: 0, route: initial }])
+  const [ready, setReady] = useState(() => initial !== 'home' || prefersReducedMotion())
   const stageRef = useRef(null)
-  const cardRefs = useRef([])
-  const portraitRef = useRef(null)
-  const portraitInnerRef = useRef(null)
-  const practiceRefs = useRef([])
+  const nav = useRef({ route: initial, id: 0, busy: false, pending: null })
+
+  const active = views[views.length - 1]
+
+  useEffect(() => startSmoothScroll(), [])
 
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced) {
-      setReady(true)
-      return undefined
-    }
+    if (ready) return undefined
     const timer = window.setTimeout(() => setReady(true), 1600)
     return () => window.clearTimeout(timer)
-  }, [])
-
-  // Sections only exist after React renders, so honour links such as /#work here.
-  useEffect(() => {
-    if (!ready || !window.location.hash) return
-    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
   }, [ready])
 
   useEffect(() => {
-    if (!copied) return undefined
-    const timer = window.setTimeout(() => setCopied(false), 1800)
-    return () => window.clearTimeout(timer)
-  }, [copied])
+    const { title, description } = routes[active.route]
+    document.title = title
+    document.querySelector('meta[name="description"]')?.setAttribute('content', description)
+  }, [active.route])
 
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return undefined
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    return mountSystemScene(canvas, { reducedMotion: reduced })
+  const go = useCallback((route) => {
+    const state = nav.current
+    if (state.busy) {
+      state.pending = route
+      return
+    }
+    if (route === state.route) return
+    state.route = route
+    state.id += 1
+    const next = { id: state.id, route }
+
+    if (prefersReducedMotion()) {
+      flushSync(() => setViews([next]))
+      resetScroll()
+      stageRef.current.firstElementChild.focus({ preventScroll: true })
+      return
+    }
+
+    // Freeze the outgoing page where it is, then let the next one mount in
+    // normal flow so its scroll animations measure correctly.
+    state.busy = true
+    frame(stageRef.current.firstElementChild, window.scrollY)
+    resetScroll()
+    lockScroll(true)
+    flushSync(() => setViews((list) => [list[list.length - 1], next]))
   }, [])
 
+  useLayoutEffect(() => {
+    if (views.length === 2) resetScroll()
+  }, [views])
+
   useEffect(() => {
-    const node = portraitRef.current
-    if (!node) return undefined
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        node.classList.toggle('is-live', entry.isIntersecting)
+    if (views.length < 2) return undefined
+    const stage = stageRef.current
+    const [leaving, entering] = stage.children
+    const state = nav.current
+    leaving.inert = true
+    stage.classList.add('is-transitioning')
+    frame(entering)
+
+    const height = window.innerHeight
+    const pose = { scale: 1, shift: 0 }
+    const draw = () => {
+      const distance = height * (pose.scale + FRAME_GAP)
+      leaving.style.transform = `translate3d(0, ${-pose.shift * distance}px, 0) scale(${pose.scale})`
+      entering.style.transform = `translate3d(0, ${(1 - pose.shift) * distance}px, 0) scale(${pose.scale})`
+    }
+    draw()
+
+    const timeline = gsap.timeline({
+      onUpdate: draw,
+      onComplete: () => {
+        unframe(entering)
+        stage.classList.remove('is-transitioning')
+        flushSync(() => setViews([views[1]]))
+        lockScroll(false)
+        resetScroll()
+        refreshScroll()
+        entering.focus({ preventScroll: true })
+        state.busy = false
+        const { pending } = state
+        state.pending = null
+        if (pending) go(pending)
       },
-      { threshold: 0.2 },
-    )
-    observer.observe(node)
-    return () => observer.disconnect()
+    })
+    timeline
+      .to(pose, { scale: FRAME_SCALE, duration: 0.6, ease: 'power3.inOut' }, 0)
+      .to(pose, { shift: 1, duration: 1, ease: 'power3.inOut' }, 0.25)
+      .to(pose, { scale: 1, duration: 0.7, ease: 'power3.inOut' }, 0.95)
+    return () => timeline.kill()
+  }, [views, go])
+
+  useLayoutEffect(() => {
+    window.history.scrollRestoration = 'manual'
   }, [])
 
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced) return undefined
-
-    const lenis = new Lenis({ autoRaf: false, lerp: 0.08 })
-    lenis.on('scroll', ScrollTrigger.update)
-    const tick = (time) => lenis.raf(time * 1000)
-    gsap.ticker.add(tick)
-    gsap.ticker.lagSmoothing(0)
-
-    const context = gsap.context(() => {
-      gsap.utils.toArray('[data-words]').forEach((heading) => {
-        gsap.from(heading.querySelectorAll('.word'), {
-          yPercent: 70,
-          opacity: 0,
-          duration: 0.7,
-          stagger: 0.04,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: heading, start: 'top 82%', once: true },
-        })
-      })
-
-      gsap.utils.toArray('[data-appear]').forEach((node) => {
-        gsap.from(node, {
-          y: 28,
-          opacity: 0,
-          duration: 0.7,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: node, start: 'top 86%', once: true },
-        })
-      })
-
-      const cards = cardRefs.current.filter(Boolean)
-      const stage = stageRef.current
-      if (window.matchMedia('(min-width: 900px)').matches && cards.length && stage && heroRef.current) {
-        const timeline = gsap.timeline({
-          scrollTrigger: {
-            trigger: heroRef.current,
-            start: 'top top',
-            end: '+=120%',
-            scrub: 1,
-          },
-        })
-        cards.forEach((card, index) => {
-          gsap.set(card, {
-            y: -220 - index * 18,
-            rotation: index === 1 ? 0 : index === 0 ? -6 : 6,
-            scale: 0.92,
-            zIndex: 6 - index,
-          })
-          timeline.to(card, { y: 0, rotation: 0, scale: 1, ease: 'none' }, 0)
-        })
+    const onClick = (event) => {
+      if (event.defaultPrevented || event.button !== 0) return
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      const link = event.target.closest?.('a[href]')
+      if (!link || link.target || link.hasAttribute('download')) return
+      const url = new URL(link.href)
+      if (url.origin !== window.location.origin || url.hash) return
+      const route = routeFor(url.pathname)
+      if (!route) return
+      event.preventDefault()
+      if (nav.current.busy) return
+      if (route === nav.current.route) {
+        scrollToY(0)
+        return
       }
-
-      const quoteMark = document.querySelector('.quote-mark')
-      if (quoteMark) {
-        gsap.from(quoteMark, {
-          scale: 0.72,
-          opacity: 0,
-          duration: 0.55,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: quoteMark, start: 'top 90%', once: true },
-        })
-      }
-
-      if (portraitRef.current && portraitInnerRef.current) {
-        gsap.fromTo(
-          portraitInnerRef.current,
-          { scale: 1.18 },
-          {
-            scale: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: portraitRef.current,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: true,
-            },
-          },
-        )
-        gsap.from(portraitRef.current.querySelectorAll('.portrait-status li'), {
-          x: 18,
-          opacity: 0,
-          duration: 0.55,
-          stagger: 0.08,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: portraitRef.current, start: 'top 75%', once: true },
-        })
-      }
-
-      const practiceCards = practiceRefs.current.filter(Boolean)
-      practiceCards.forEach((card, index) => {
-        const last = index === practiceCards.length - 1
-        gsap
-          .timeline({
-            scrollTrigger: {
-              trigger: card,
-              start: 'center center',
-              end: '+=100%',
-              scrub: true,
-            },
-          })
-          .set(card, { willChange: 'opacity' })
-          .to(card, { ease: 'none', opacity: last ? 1 : 0 })
-      })
-    })
-
-    const onResize = () => ScrollTrigger.refresh()
-    window.addEventListener('resize', onResize)
-
+      window.history.pushState(null, '', paths[route])
+      go(route)
+    }
+    const onPop = () => go(currentRoute())
+    document.addEventListener('click', onClick)
+    window.addEventListener('popstate', onPop)
     return () => {
-      window.removeEventListener('resize', onResize)
-      context.revert()
-      gsap.ticker.remove(tick)
-      lenis.destroy()
+      document.removeEventListener('click', onClick)
+      window.removeEventListener('popstate', onPop)
     }
-  }, [ready])
-
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(EMAIL)
-      setCopied(true)
-    } catch {
-      window.location.href = `mailto:${EMAIL}`
-    }
-  }
+  }, [go])
 
   return (
-    <div className="page">
-      <div className={`loader ${ready ? 'is-done' : ''}`} aria-hidden={ready}>
-        <p className="loader-name">David Mulei Kyalo</p>
-        <span className="loader-bar" />
+    <>
+      {initial === 'home' && (
+        <div className={`loader ${ready ? 'is-done' : ''}`} aria-hidden={ready}>
+          <p className="loader-name">David Mulei Kyalo</p>
+          <span className="loader-bar" />
+        </div>
+      )}
+      <SiteNav links={paths} current={active.route} />
+      <div className="views" ref={stageRef}>
+        {views.map(({ id, route }) => {
+          const Page = pages[route]
+          return (
+            <div className="view" key={id} tabIndex={-1}>
+              <Page ready={ready} />
+            </div>
+          )
+        })}
       </div>
-
-      <SiteNav links={navLinks} current="home" />
-
-      <main id="top">
-        <section className="hero" ref={heroRef}>
-          <div className="hero-copy">
-            <p className="chip">Software developer and systems administrator</p>
-            <h1>
-              Systems that stay
-              <span> clear after they ship.</span>
-            </h1>
-            <p className="lede">
-              I write software and look after the machines it runs on. The work is only finished when someone else can operate it.
-            </p>
-            <div className="hero-actions">
-              <a className="button" href="#work">See the work</a>
-              <button className="button button-quiet" type="button" onClick={copyEmail}>
-                {copied ? 'Email copied' : 'Copy email'}
-              </button>
-            </div>
-          </div>
-          <div className="hero-stage" ref={stageRef}>
-            <canvas ref={canvasRef} aria-hidden="true" />
-            <p className="stage-label">Live system view</p>
-          </div>
-        </section>
-
-        <section className="section" id="work">
-          <p className="chip">Work</p>
-          <Words as="h2" text="Three parts of the same job." />
-          <p className="section-copy" data-appear>
-            Software, hosting, and the record that connects them. These chapters describe the work. They are not client case studies.
-          </p>
-          <div className="chapter-grid">
-            {chapters.map((chapter, index) => (
-              <article
-                className="chapter"
-                key={chapter.title}
-                ref={(node) => {
-                  cardRefs.current[index] = node
-                }}
-              >
-                <span>{chapter.kicker}</span>
-                <h3>{chapter.title}</h3>
-                <p>{chapter.copy}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="section practice-section" id="practice">
-          <div className="practice-intro">
-            <p className="chip">Practice</p>
-            <Words as="h2" text="What the work covers." />
-          </div>
-          <div className="practice-stack">
-            {practices.map((item, index) => (
-              <article
-                className={`practice-card${index % 2 ? ' is-reverse' : ''}`}
-                key={item.title}
-                ref={(node) => {
-                  practiceRefs.current[index] = node
-                }}
-              >
-                <div className="practice-copy">
-                  <span className="practice-index">{index + 1}</span>
-                  <h3>{item.title}</h3>
-                  <p>{item.copy}</p>
-                </div>
-                <div className={`practice-media practice-media-${index + 1}`} aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="section about" id="about">
-          <div className="about-stage">
-            <article className="about-quote">
-              <span className="quote-mark" aria-hidden="true">“</span>
-              <div className="about-quote-copy">
-                <p className="chip">About</p>
-                <Words
-                  as="h2"
-                  className="about-statement"
-                  text="I build the software and stay for the system that runs it."
-                />
-                <p className="about-byline" data-appear>
-                  <strong>David Mulei Kyalo</strong>
-                  <span>Software developer and systems administrator</span>
-                </p>
-                <p className="about-note" data-appear>
-                  Plain documentation, small changes, and a system that can be restored. A clever setup that nobody can explain is not finished.
-                </p>
-                <SwapButton className="about-more" href="/about/" data-appear>More about me</SwapButton>
-              </div>
-              <div className="about-rail">
-                <article data-appear>
-                  <span>Documentation</span>
-                  <p>Plain enough for the next person to follow.</p>
-                </article>
-                <article data-appear>
-                  <span>Changes</span>
-                  <p>Small enough to reverse without guesswork.</p>
-                </article>
-                <article data-appear>
-                  <span>Restore</span>
-                  <p>Finished only when the system can be brought back.</p>
-                </article>
-              </div>
-            </article>
-            <div className="about-portrait" ref={portraitRef}>
-              <div className="about-portrait-inner" ref={portraitInnerRef}>
-                <span className="portrait-grid" aria-hidden="true" />
-                <span className="portrait-glow" aria-hidden="true" />
-                <p className="portrait-kicker">Operator</p>
-                <p className="portrait-mark">DK</p>
-                <p className="portrait-name">David Mulei Kyalo</p>
-                <ul className="portrait-status">
-                  <li><span /> Software in service</li>
-                  <li><span /> Hosts kept ordinary</li>
-                  <li><span /> Handover left clear</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <Reviews />
-
-        <Contact />
-      </main>
-
-      <footer className="footer">
-        <p className="footer-name">Mulei Kyalo</p>
-        <p>© 2026 David Mulei Kyalo</p>
-      </footer>
-    </div>
+    </>
   )
 }

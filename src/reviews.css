@@ -22,7 +22,7 @@
   font-family: "IBM Plex Mono", monospace;
   font-size: 0.85rem;
 }
-.reviews-stage h2 {
+.reviews-stage h1 {
   font-size: clamp(3rem, 6vw, 5.6rem);
   line-height: 0.98;
 }
@@ -40,7 +40,7 @@
   align-items: center;
   gap: 6vh;
   margin-top: -26vh;
-  padding-bottom: 60vh;
+  padding-bottom: 40vh;
 }
 
 .review-card {

@@ -1,12 +1,14 @@
 import { Fragment, useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Lenis from 'lenis'
 import { mountSystemScene } from './scene.js'
 import { mountCorridorScene } from './corridor.js'
-import SiteNav, { Brand, Roll } from './SiteNav.jsx'
-import Contact, { Heading, revealHeading, growPanel } from './Contact.jsx'
+import { Brand, Roll } from './SiteNav.jsx'
+import { Heading, revealHeading, growPanel } from './Contact.jsx'
+import { paths } from './routes.js'
+import { refreshScroll, scrollToY } from './scroll.js'
 import { EMAIL, practices, chapters } from './content.js'
+import './about.css'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -26,8 +28,6 @@ const facts = [
   { value: chapters.length, copy: 'Stages in every job, from building the service to keeping it understandable.' },
   { value: practices.length, copy: 'Areas of practice, covering the code and everything it runs on.' },
 ]
-
-const navLinks = { home: '/', work: '/#work', practice: '#practice', about: '#top', reviews: '/#reviews', contact: '#contact' }
 
 const pad = (index) => String(index + 1).padStart(2, '0')
 const practiceId = (title) => `practice-${title.toLowerCase().replace(/\s+/g, '-')}`
@@ -64,8 +64,8 @@ export default function AboutPage() {
   const rootRef = useRef(null)
   const heroCanvasRef = useRef(null)
   const practiceCanvasRef = useRef(null)
-  const lenisRef = useRef(null)
   const practiceScrollRef = useRef(null)
+
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const stopHero = mountCorridorScene(heroCanvasRef.current, { reducedMotion })
@@ -97,14 +97,7 @@ export default function AboutPage() {
         const { desktop } = conditions
         root.classList.toggle('ab-pinned', desktop)
 
-        const lenis = new Lenis({ autoRaf: false, lerp: 0.1 })
-        lenisRef.current = lenis
-        lenis.on('scroll', ScrollTrigger.update)
-        const tick = (time) => lenis.raf(time * 1000)
-        gsap.ticker.add(tick)
-        gsap.ticker.lagSmoothing(0)
-
-        all('[data-split]').filter((node) => !node.closest('.ab-contact-section')).forEach(revealHeading)
+        all('[data-split]').forEach(revealHeading)
 
         gsap.from(all('.ab-hero [data-intro]'), {
           y: 24,
@@ -136,7 +129,7 @@ export default function AboutPage() {
           )
         })
 
-        all('[data-grow]').filter((node) => !node.closest('.ab-contact-section')).forEach((panel) => growPanel(panel, desktop))
+        all('[data-grow]').forEach((panel) => growPanel(panel, desktop))
 
         gsap.to(one('.ab-marquee-track'), { xPercent: -50, duration: 24, ease: 'none', repeat: -1 })
 
@@ -213,16 +206,13 @@ export default function AboutPage() {
           counters.forEach((node) => { node.textContent = node.dataset.count })
           root.classList.remove('ab-pinned')
           practiceScrollRef.current = null
-          gsap.ticker.remove(tick)
-          lenis.destroy()
-          lenisRef.current = null
         }
       },
     )
 
     let active = true
     document.fonts?.ready.then(() => {
-      if (active) ScrollTrigger.refresh()
+      if (active) refreshScroll()
     })
 
     return () => {
@@ -244,14 +234,11 @@ export default function AboutPage() {
     } else if (target.dataset.offset) top -= Number(target.dataset.offset)
 
     window.history.replaceState(null, '', id === 'top' ? window.location.pathname : `#${id}`)
-    if (lenisRef.current) lenisRef.current.scrollTo(top, { duration: 1.4 })
-    else window.scrollTo({ top, behavior: 'instant' })
+    scrollToY(top)
   }
 
   return (
     <div className="ab" id="top" ref={rootRef}>
-      <SiteNav links={navLinks} current="about" onNavigate={scrollTo} />
-
       <main>
         <section className="ab-hero">
           <canvas ref={heroCanvasRef} aria-hidden="true" />
@@ -376,7 +363,7 @@ export default function AboutPage() {
               <canvas ref={practiceCanvasRef} aria-hidden="true" />
               <Heading text="What I do" className="ab-title" />
               <div className="ab-practice-foot">
-                <a href="#contact" onClick={scrollTo}>Talk about your system <span aria-hidden="true">→</span></a>
+                <a href={paths.contact}>Talk about your system <span aria-hidden="true">→</span></a>
                 <div className="ab-progress" aria-hidden="true"><span /></div>
               </div>
             </div>
@@ -400,7 +387,6 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <Contact />
       </main>
 
       <footer className="ab-footer">
@@ -422,13 +408,14 @@ export default function AboutPage() {
             </div>
             <div>
               <a className="ab-footer-head" href="/">Home</a>
-              <a href="/#work">Work</a>
-              <a href="/#practice">Practice</a>
+              <a href={paths.work}>Work</a>
+              <a href={paths.practice}>Practice</a>
+              <a href={paths.reviews}>Reviews</a>
             </div>
             <div>
-              <a className="ab-footer-head" href="#contact" onClick={scrollTo}>Contact</a>
+              <a className="ab-footer-head" href={paths.contact}>Contact</a>
               <a href={`mailto:${EMAIL}`}>Email me</a>
-              <a href="#contact" onClick={scrollTo}>Contact me</a>
+              <a href={paths.contact}>Contact me</a>
             </div>
           </nav>
         </div>

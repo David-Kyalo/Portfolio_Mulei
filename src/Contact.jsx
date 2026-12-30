@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Roll } from './SiteNav.jsx'
 import { EMAIL } from './content.js'
+import { refreshScroll } from './scroll.js'
 import './contact.css'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -25,7 +26,7 @@ export function Heading({ as: Tag = 'h2', text, className = '' }) {
 }
 
 export function revealHeading(heading) {
-  const inHero = heading.tagName === 'H1'
+  const inHero = Boolean(heading.closest('.ab-hero'))
   gsap.from(heading.querySelectorAll('.ab-char'), {
     scaleY: 0,
     transformOrigin: '50% 0%',
@@ -38,6 +39,8 @@ export function revealHeading(heading) {
 }
 
 export function growPanel(panel, desktop) {
+  // A panel already on screen at load has no room to grow while scrolling.
+  if (panel.parentElement.getBoundingClientRect().top + window.scrollY < window.innerHeight * 0.15) return
   gsap.fromTo(
     panel,
     { scale: desktop ? 0.7 : 0.9 },
@@ -69,12 +72,10 @@ export default function Contact() {
       },
       ({ conditions }) => {
         if (!conditions.motion) return
-        revealHeading(root.querySelector('[data-split]'))
         growPanel(root.querySelector('.ab-contact'), conditions.desktop)
       },
     )
-    // The parent page sets up its own layout after this effect runs.
-    const frame = requestAnimationFrame(() => ScrollTrigger.refresh())
+    const frame = requestAnimationFrame(refreshScroll)
     return () => {
       cancelAnimationFrame(frame)
       mm.revert()
@@ -97,7 +98,7 @@ export default function Contact() {
           <p>Contact</p>
           <p>Software and systems</p>
         </div>
-        <Heading text="Write if the system needs an owner." className="ab-title" />
+        <Heading as="h1" text="Write if the system needs an owner." className="ab-title" />
         <div className="ab-contact-body">
           <p>Tell me what you are building or what needs looking after.</p>
           <a className="ab-button" href={`mailto:${EMAIL}`}><Roll>Send an email</Roll></a>
