@@ -5,6 +5,8 @@ import LiquidButton from './LiquidButton.jsx'
 import CopyButton from './CopyButton.jsx'
 import portrait from './assets/portrait.jpg'
 import portfolioCover from './assets/portfolio-cover.webp'
+import portfolioCutout from './assets/portfolio-cover-cutout.webp'
+import HeroWaves from './HeroWaves.jsx'
 import { EMAIL, practices, chapters } from './content.js'
 import { paths } from './routes.js'
 import { prefersReducedMotion, refreshScroll } from './scroll.js'
@@ -94,6 +96,11 @@ export function HomePage({ ready }) {
   }, [])
 
   const rootRef = usePageMotion((root) => {
+    gsap.fromTo(
+      root.querySelectorAll('.hero-waves path'),
+      { strokeDasharray: 1, strokeDashoffset: 1 },
+      { strokeDashoffset: 0, duration: 2.2, stagger: 0.15, ease: 'power2.inOut', clearProps: 'strokeDasharray,strokeDashoffset' },
+    )
     const portrait = root.querySelector('.about-portrait')
     gsap.from(root.querySelector('.quote-mark'), {
       scale: 0.72,
@@ -133,6 +140,9 @@ export function HomePage({ ready }) {
               height="1800"
               fetchPriority="high"
             />
+            <HeroWaves />
+            {/* Repeats the folder and hand so the lines pass behind them. */}
+            <img className="hero-cutout" src={portfolioCutout} alt="" width="1200" height="1800" />
           </div>
           <div className="hero-copy">
             <p className="chip">Software developer and systems administrator</p>
