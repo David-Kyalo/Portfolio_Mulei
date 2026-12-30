@@ -78,12 +78,12 @@ h1, h2, h3 { margin: 0; letter-spacing: -0.045em; font-weight: 600; }
 h1 { font-size: clamp(2.8rem, 6vw, 5.4rem); line-height: 0.98; max-width: 11ch; }
 h1 span { color: #8b8f88; }
 h2 { font-size: clamp(2.2rem, 4.5vw, 4rem); line-height: 1.02; }
-.lede, .section-copy, .about-note, .practice-copy p, .chapter p, .fine {
+.lede, .section-copy, .about-note, .practice-copy p, .chapter p {
   color: var(--muted);
   line-height: 1.55;
 }
 .lede { max-width: 38ch; font-size: 1.15rem; }
-.hero-actions, .contact-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 .button {
   display: inline-flex;
   align-items: center;
@@ -464,12 +464,6 @@ h2 { font-size: clamp(2.2rem, 4.5vw, 4rem); line-height: 1.02; }
   0%, 100% { transform: scale(1); opacity: 1; }
   50% { transform: scale(1.35); opacity: 0.7; }
 }
-.email {
-  font-size: clamp(1.4rem, 3vw, 2.2rem);
-  letter-spacing: -0.04em;
-}
-.fine { margin-top: 18px; font-size: 0.92rem; }
-
 .word {
   display: inline-block;
   margin-right: 0.28em;

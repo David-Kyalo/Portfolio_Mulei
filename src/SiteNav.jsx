@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { reviews } from './content.js'
 import './site-nav.css'
 
 export function Brand({ href = '/', onClick }) {
@@ -50,6 +51,7 @@ export default function SiteNav({ links, current, onNavigate }) {
         <a {...linkProps('work')}><Roll>Work</Roll></a>
         <a {...linkProps('practice')}><Roll>Practice</Roll></a>
         <a {...linkProps('about')}><Roll>About</Roll></a>
+        {reviews.length > 0 && <a {...linkProps('reviews')}><Roll>Reviews</Roll></a>}
         <a className="ab-nav-contact" {...linkProps('contact')}><Roll>Contact</Roll></a>
       </nav>
       <a className="ab-box ab-header-contact" {...linkProps('contact')}><Roll>Contact me</Roll></a>

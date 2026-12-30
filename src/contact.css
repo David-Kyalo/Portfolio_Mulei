@@ -1,0 +1,84 @@
+:root { --ab-space: clamp(80px, 11vw, 170px); }
+
+.ab-contact-section { color: var(--ab-brand); }
+.ab-contact-section p { margin: 0; }
+
+.ab-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ab-display {
+  max-width: none;
+  font-family: var(--ab-display);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.ab-display span { color: inherit; }
+.ab-word { display: inline-block; white-space: nowrap; }
+.ab-char { display: inline-block; }
+.ab-display.ab-title { font-size: clamp(4.2rem, 10vw, 9.5rem); }
+.ab-center { text-align: center; }
+.ab-wrap { padding-inline: var(--ab-gutter); }
+.ab-section { padding-block: var(--ab-space); }
+
+.ab-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  padding: 0 46px;
+  border-radius: 6px;
+  background: var(--ab-brand);
+  color: var(--ab-light);
+  font-family: var(--ab-display);
+  font-size: 1.5rem;
+  text-transform: uppercase;
+  transition: background-color 0.25s;
+}
+.ab-button:hover { background: var(--signal); }
+.ab-button-light { background: var(--ab-light); color: var(--ab-brand); }
+.ab-button-light:hover { background: #7dcea0; }
+
+.ab-panel {
+  overflow: hidden;
+  padding: 30px;
+  border-radius: 15px;
+  background: var(--ab-panel);
+}
+.ab-panel-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(23, 64, 47, 0.15);
+  font-family: var(--ab-display);
+  font-size: 1.1rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* Contact */
+.ab-contact .ab-title { max-width: 13ch; margin: clamp(56px, 6vw, 90px) 0 64px; }
+.ab-contact-body { display: grid; gap: 24px; width: min(400px, 100%); margin: 0 0 60px 40%; }
+.ab-contact-body > p { max-width: 18ch; font-family: var(--ab-display); font-size: 1.7rem; line-height: 1.05; }
+.ab-contact-mail { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-weight: 500; }
+.ab-contact-mail a, .ab-contact-mail button { text-decoration: underline; text-underline-offset: 4px; }
+.ab-contact-mail button { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+
+@media (max-width: 899px) {
+  .ab-button { min-height: 64px; }
+  .ab-panel { padding: 22px; }
+  .ab-contact-body { margin: 0 0 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab-contact *, .ab-contact *::after { transition: none !important; }
+}

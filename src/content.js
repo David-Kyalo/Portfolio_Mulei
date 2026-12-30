@@ -1,4 +1,4 @@
-export const EMAIL = 'david.kyalo@email.com'
+export const EMAIL = 'dmulei001@outlook.com'
 
 export const practices = [
   {
@@ -44,3 +44,27 @@ export const chapters = [
     copy: 'When something fails, the record of the system should be enough to find the cause.',
   },
 ]
+
+// Replace these samples with real reviews and remove `sample: true`.
+// An optional `image` path replaces the generated pattern shown before a review.
+export const reviews = [
+  {
+    quote: 'A short quote from someone you worked with goes here.',
+    name: 'Reviewer name',
+    role: 'Role and company',
+    sample: true,
+  },
+  {
+    quote: 'Use this card for what changed after the system went live.',
+    name: 'Reviewer name',
+    role: 'Role and company',
+    sample: true,
+  },
+  {
+    quote: 'This one can describe how the handover went for their team.',
+    name: 'Reviewer name',
+    role: 'Role and company',
+    sample: true,
+  },
+]
+

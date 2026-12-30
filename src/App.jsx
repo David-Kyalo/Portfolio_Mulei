@@ -4,11 +4,13 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { mountSystemScene } from './scene.js'
 import SiteNav from './SiteNav.jsx'
+import Reviews from './Reviews.jsx'
+import Contact from './Contact.jsx'
 import { EMAIL, practices, chapters } from './content.js'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const navLinks = { home: '#top', work: '#work', practice: '#practice', about: '/about/', contact: '#contact' }
+const navLinks = { home: '#top', work: '#work', practice: '#practice', about: '/about/', reviews: '#reviews', contact: '#contact' }
 
 function Words({ text, as: Tag = 'p', className = '' }) {
   return (
@@ -339,17 +341,9 @@ export default function App() {
           </div>
         </section>
 
-        <section className="section contact" id="contact">
-          <p className="chip">Contact</p>
-          <Words as="h2" text="Write if the system needs an owner." />
-          <div className="contact-row" data-appear>
-            <a className="email" href={`mailto:${EMAIL}`}>{EMAIL}</a>
-            <button className="button" type="button" onClick={copyEmail}>
-              {copied ? 'Copied' : 'Copy email'}
-            </button>
-          </div>
-          <p className="fine">GitHub and LinkedIn links can be added when the profiles are ready.</p>
-        </section>
+        <Reviews />
+
+        <Contact />
       </main>
 
       <footer className="footer">

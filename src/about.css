@@ -2,7 +2,6 @@
   --ab-bg: #f7f5ef;
   --ab-brand-fill: radial-gradient(120% 100% at 70% 0%, #235c44 0%, #17402f 55%, #113326 100%);
   --ab-dark: #121614;
-  --ab-space: clamp(80px, 11vw, 170px);
   overflow-x: clip;
   background: var(--ab-bg);
   color: var(--ab-brand);
@@ -10,50 +9,6 @@
 .ab p, .ab ol { margin: 0; }
 .ab ol { padding: 0; list-style: none; }
 .ab canvas { display: block; width: 100%; height: 100%; }
-
-.ab-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.ab-display {
-  max-width: none;
-  font-family: var(--ab-display);
-  font-weight: 400;
-  line-height: 0.9;
-  letter-spacing: 0.005em;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-.ab-display span { color: inherit; }
-.ab-word { display: inline-block; white-space: nowrap; }
-.ab-char { display: inline-block; }
-.ab .ab-title { font-size: clamp(4.2rem, 10vw, 9.5rem); }
-.ab-center { text-align: center; }
-.ab-wrap { padding-inline: var(--ab-gutter); }
-.ab-section { padding-block: var(--ab-space); }
-
-.ab-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 80px;
-  padding: 0 46px;
-  border-radius: 6px;
-  background: var(--ab-brand);
-  color: var(--ab-light);
-  font-family: var(--ab-display);
-  font-size: 1.5rem;
-  text-transform: uppercase;
-  transition: background-color 0.25s;
-}
-.ab-button:hover { background: var(--signal); }
-.ab-button-light { background: var(--ab-light); color: var(--ab-brand); }
-.ab-button-light:hover { background: #7dcea0; }
 
 .ab-initials { display: flex; justify-content: space-between; font-family: var(--ab-display); line-height: 1; }
 .ab-initials span { display: inline-block; }
@@ -137,23 +92,6 @@
 .ab-pinned .ab-reading-inner { position: sticky; top: 0; height: 100vh; }
 
 /* Panels */
-.ab-panel {
-  overflow: hidden;
-  padding: 30px;
-  border-radius: 15px;
-  background: var(--ab-panel);
-}
-.ab-panel-bar {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid rgba(23, 64, 47, 0.15);
-  font-family: var(--ab-display);
-  font-size: 1.1rem;
-  line-height: 1;
-  text-transform: uppercase;
-}
 .ab-why { padding-bottom: 0; background: var(--ab-brand-fill); color: var(--ab-light); }
 .ab-why :focus-visible, .ab-practice-stage :focus-visible, .ab-footer :focus-visible { outline-color: #7dcea0; }
 .ab-why .ab-panel-bar { border-color: rgba(247, 245, 239, 0.15); }
@@ -319,14 +257,6 @@
 .ab-pinned .ab-practice-stack { grid-template: 1fr / 1fr; }
 .ab-pinned .ab-practice-card { grid-area: 1 / 1; }
 
-/* Contact */
-.ab-contact .ab-title { max-width: 13ch; margin: clamp(56px, 6vw, 90px) 0 64px; }
-.ab-contact-body { display: grid; gap: 24px; width: min(400px, 100%); margin: 0 0 60px 40%; }
-.ab-contact-body > p { max-width: 18ch; font-family: var(--ab-display); font-size: 1.7rem; line-height: 1.05; }
-.ab-contact-mail { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-weight: 500; }
-.ab-contact-mail a, .ab-contact-mail button { text-decoration: underline; text-underline-offset: 4px; }
-.ab-contact-mail button { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
-
 /* Footer */
 .ab-footer { padding: 88px var(--ab-gutter) 24px; background: var(--ab-dark); color: var(--ab-light); }
 .ab-footer-top { display: grid; grid-template-columns: 40% 1fr; align-items: start; margin-bottom: clamp(80px, 12vw, 180px); }
@@ -368,7 +298,6 @@
 .ab-footer-bottom span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 4px; background: rgba(247, 245, 239, 0.1); font-family: sans-serif; }
 
 @media (max-width: 899px) {
-  .ab-button { min-height: 64px; }
 
   .ab-hero-inner, .ab-mission .ab-reading-inner, .ab-why-grid, .ab-cards, .ab-principles, .ab-practice-inner, .ab-footer-top {
     grid-template-columns: minmax(0, 1fr);
@@ -379,7 +308,6 @@
   .ab-hero-bar .ab-initials { width: 30%; }
   .ab-hero-copy { grid-column: 1; }
   .ab-mission .ab-reading-inner { gap: 36px; }
-  .ab-panel { padding: 22px; }
   .ab-why { padding-bottom: 0; }
   .ab-why-grid > div, .ab-why-grid > div:first-child { padding: 40px 0; border-right: 0; }
   .ab-why-grid > div:first-child { border-bottom: 1px solid rgba(247, 245, 239, 0.15); }
@@ -396,7 +324,6 @@
   .ab-practice-stage { min-height: 420px; }
   .ab-practice-card { grid-template-columns: 1fr; padding: 36px 24px; }
   .ab-practice-number { font-size: 5rem; }
-  .ab-contact-body { margin: 0 0 24px; }
   .ab-footer { padding-top: 56px; }
   .ab-footer-top { gap: 48px; }
   .ab-footer-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 20px; }

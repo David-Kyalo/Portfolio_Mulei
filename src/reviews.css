@@ -1,0 +1,122 @@
+.reviews {
+  position: relative;
+  overflow: clip;
+  background: var(--stage);
+  color: var(--paper);
+}
+
+.reviews-stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  padding: 0 24px;
+  text-align: center;
+}
+.reviews-kicker {
+  margin: 0 0 20px;
+  color: #7dcea0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.85rem;
+}
+.reviews-stage h2 {
+  font-size: clamp(3rem, 6vw, 5.6rem);
+  line-height: 0.98;
+}
+.reviews-note {
+  margin: 20px 0 0;
+  color: #b7c4bc;
+  font-size: 0.9rem;
+}
+
+.reviews-track {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6vh;
+  margin-top: -26vh;
+  padding-bottom: 60vh;
+}
+
+.review-card {
+  position: relative;
+  flex: none;
+  width: min(360px, 72vw);
+  min-height: min(450px, 90vw);
+  margin: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  will-change: transform;
+}
+.review-card:nth-child(odd) { left: -6vw; }
+.review-card:nth-child(even) { left: 6vw; }
+
+.review-visual canvas,
+.review-visual img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.review-quote {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 56px 36px;
+  text-align: center;
+}
+.review-tone-0 { background: #1f5a43; color: var(--paper); }
+.review-tone-1 { background: #cfe6d6; color: #123326; }
+.review-tone-2 { background: #e7a15a; color: #2a1a0b; }
+.review-sample {
+  position: absolute;
+  top: 18px;
+  padding: 3px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.72rem;
+  opacity: 0.8;
+}
+.review-quote blockquote {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.1vw, 1.9rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.review-quote figcaption { display: grid; gap: 4px; font-size: 0.95rem; }
+.review-quote figcaption span { opacity: 0.8; }
+
+@media (max-width: 899px) {
+  .reviews-track { gap: 4vh; }
+  .review-card:nth-child(odd) { left: -7vw; }
+  .review-card:nth-child(even) { left: 7vw; }
+  .review-quote { padding: 52px 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reviews { padding: 128px 6vw 88px; }
+  .reviews-stage { position: static; height: auto; margin-bottom: 48px; }
+  .reviews-track {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 16px;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0;
+  }
+  .review-card { left: auto !important; width: 100%; min-height: 340px; will-change: auto; }
+  .review-visual { display: none; }
+}

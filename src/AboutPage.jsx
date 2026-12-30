@@ -1,10 +1,11 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { mountSystemScene } from './scene.js'
 import { mountCorridorScene } from './corridor.js'
 import SiteNav, { Brand, Roll } from './SiteNav.jsx'
+import Contact, { Heading, revealHeading, growPanel } from './Contact.jsx'
 import { EMAIL, practices, chapters } from './content.js'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -26,27 +27,10 @@ const facts = [
   { value: practices.length, copy: 'Areas of practice, covering the code and everything it runs on.' },
 ]
 
-const navLinks = { home: '/', work: '/#work', practice: '#practice', about: '#top', contact: '#contact' }
+const navLinks = { home: '/', work: '/#work', practice: '#practice', about: '#top', reviews: '/#reviews', contact: '#contact' }
 
 const pad = (index) => String(index + 1).padStart(2, '0')
 const practiceId = (title) => `practice-${title.toLowerCase().replace(/\s+/g, '-')}`
-
-function Heading({ as: Tag = 'h2', text, className = '' }) {
-  return (
-    <Tag className={`ab-display ${className}`} aria-label={text} data-split>
-      {text.split(' ').map((word, wordIndex) => (
-        <Fragment key={`${word}-${wordIndex}`}>
-          {wordIndex > 0 && ' '}
-          <span className="ab-word" aria-hidden="true">
-            {[...word].map((char, index) => (
-              <span className="ab-char" key={index}>{char}</span>
-            ))}
-          </span>
-        </Fragment>
-      ))}
-    </Tag>
-  )
-}
 
 function Reading({ paragraphs }) {
   return (
@@ -82,14 +66,6 @@ export default function AboutPage() {
   const practiceCanvasRef = useRef(null)
   const lenisRef = useRef(null)
   const practiceScrollRef = useRef(null)
-  const [copied, setCopied] = useState(false)
-
-  useEffect(() => {
-    if (!copied) return undefined
-    const timer = window.setTimeout(() => setCopied(false), 1800)
-    return () => window.clearTimeout(timer)
-  }, [copied])
-
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const stopHero = mountCorridorScene(heroCanvasRef.current, { reducedMotion })
@@ -128,18 +104,7 @@ export default function AboutPage() {
         gsap.ticker.add(tick)
         gsap.ticker.lagSmoothing(0)
 
-        all('[data-split]').forEach((heading) => {
-          const inHero = heading.tagName === 'H1'
-          gsap.from(all('.ab-char', heading), {
-            scaleY: 0,
-            transformOrigin: '50% 0%',
-            duration: 0.6,
-            ease: 'back.out(1.7)',
-            stagger: 0.03,
-            delay: inHero ? 0.15 : 0,
-            scrollTrigger: inHero ? undefined : { trigger: heading, start: 'top 88%', once: true },
-          })
-        })
+        all('[data-split]').filter((node) => !node.closest('.ab-contact-section')).forEach(revealHeading)
 
         gsap.from(all('.ab-hero [data-intro]'), {
           y: 24,
@@ -171,17 +136,7 @@ export default function AboutPage() {
           )
         })
 
-        all('[data-grow]').forEach((panel) => {
-          gsap.fromTo(
-            panel,
-            { scale: desktop ? 0.7 : 0.9 },
-            {
-              scale: 1,
-              ease: 'none',
-              scrollTrigger: { trigger: panel.parentElement, start: 'top bottom', end: 'top 15%', scrub: true },
-            },
-          )
-        })
+        all('[data-grow]').filter((node) => !node.closest('.ab-contact-section')).forEach((panel) => growPanel(panel, desktop))
 
         gsap.to(one('.ab-marquee-track'), { xPercent: -50, duration: 24, ease: 'none', repeat: -1 })
 
@@ -291,15 +246,6 @@ export default function AboutPage() {
     window.history.replaceState(null, '', id === 'top' ? window.location.pathname : `#${id}`)
     if (lenisRef.current) lenisRef.current.scrollTo(top, { duration: 1.4 })
     else window.scrollTo({ top, behavior: 'instant' })
-  }
-
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(EMAIL)
-      setCopied(true)
-    } catch {
-      window.location.href = `mailto:${EMAIL}`
-    }
   }
 
   return (
@@ -454,24 +400,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="ab-wrap ab-section" id="contact">
-          <div className="ab-panel ab-contact" data-grow>
-            <div className="ab-panel-bar">
-              <p>Contact</p>
-              <p>Software and systems</p>
-            </div>
-            <Heading text="Write if the system needs an owner." className="ab-title" />
-            <div className="ab-contact-body">
-              <p>Tell me what you are building or what needs looking after.</p>
-              <a className="ab-button" href={`mailto:${EMAIL}`}><Roll>Send an email</Roll></a>
-              <div className="ab-contact-mail">
-                <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-                <button type="button" onClick={copyEmail}>{copied ? 'Copied' : 'Copy email'}</button>
-                <span className="ab-sr" role="status">{copied ? 'Email address copied' : ''}</span>
-              </div>
-            </div>
-          </div>
-        </section>
+        <Contact />
       </main>
 
       <footer className="ab-footer">
