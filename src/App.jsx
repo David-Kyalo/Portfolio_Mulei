@@ -3,55 +3,12 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { mountSystemScene } from './scene.js'
+import SiteNav from './SiteNav.jsx'
+import { EMAIL, practices, chapters } from './content.js'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const EMAIL = 'david.kyalo@email.com'
-
-const practices = [
-  {
-    title: 'Software',
-    copy: 'Services, interfaces, and internal tools written so the next person can change them without guessing.',
-  },
-  {
-    title: 'Linux systems',
-    copy: 'Servers, users, packages, and the ordinary maintenance that keeps a machine predictable.',
-  },
-  {
-    title: 'Automation',
-    copy: 'Repeatable setup, deploys, and checks, so the same task does not depend on memory.',
-  },
-  {
-    title: 'Networks',
-    copy: 'How traffic moves, where it fails, and the small configuration that decides whether a service is reachable.',
-  },
-  {
-    title: 'Observability',
-    copy: 'Logs, metrics, and alerts that say what happened, not only that something broke.',
-  },
-  {
-    title: 'Handover',
-    copy: 'Notes, access, and a clear picture of the system, left in a state someone else can run.',
-  },
-]
-
-const chapters = [
-  {
-    kicker: '01',
-    title: 'Build the service',
-    copy: 'Start from the job the software has to do, then keep the shape small enough to operate.',
-  },
-  {
-    kicker: '02',
-    title: 'Put it on real machines',
-    copy: 'Installation, permissions, processes, and the path from a repository to a running host.',
-  },
-  {
-    kicker: '03',
-    title: 'Keep it understandable',
-    copy: 'When something fails, the record of the system should be enough to find the cause.',
-  },
-]
+const navLinks = { home: '#top', work: '#work', practice: '#practice', about: '/about/', contact: '#contact' }
 
 function Words({ text, as: Tag = 'p', className = '' }) {
   return (
@@ -67,7 +24,6 @@ function Words({ text, as: Tag = 'p', className = '' }) {
 
 export default function App() {
   const [ready, setReady] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const canvasRef = useRef(null)
   const heroRef = useRef(null)
@@ -86,6 +42,12 @@ export default function App() {
     const timer = window.setTimeout(() => setReady(true), 1600)
     return () => window.clearTimeout(timer)
   }, [])
+
+  // Sections only exist after React renders, so honour links such as /#work here.
+  useEffect(() => {
+    if (!ready || !window.location.hash) return
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
+  }, [ready])
 
   useEffect(() => {
     if (!copied) return undefined
@@ -240,8 +202,6 @@ export default function App() {
     }
   }
 
-  const closeMenu = () => setMenuOpen(false)
-
   return (
     <div className="page">
       <div className={`loader ${ready ? 'is-done' : ''}`} aria-hidden={ready}>
@@ -249,30 +209,7 @@ export default function App() {
         <span className="loader-bar" />
       </div>
 
-      <header className="nav-wrap">
-        <nav className="nav" aria-label="Primary">
-          <a className="brand" href="#top" onClick={closeMenu}>
-            <span className="brand-mark">DK</span>
-            David Mulei Kyalo
-          </a>
-          <button
-            className="menu-button"
-            type="button"
-            aria-expanded={menuOpen}
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            <span />
-            <span />
-          </button>
-          <div className={`nav-panel ${menuOpen ? 'is-open' : ''}`}>
-            <a href="#work" onClick={closeMenu}>Work</a>
-            <a href="#practice" onClick={closeMenu}>Practice</a>
-            <a href="#about" onClick={closeMenu}>About</a>
-            <a href="#contact" onClick={closeMenu}>Contact</a>
-          </div>
-        </nav>
-      </header>
+      <SiteNav links={navLinks} current="home" />
 
       <main id="top">
         <section className="hero" ref={heroRef}>
@@ -368,6 +305,7 @@ export default function App() {
                 <p className="about-note" data-appear>
                   Plain documentation, small changes, and a system that can be restored. A clever setup that nobody can explain is not finished.
                 </p>
+                <a className="button about-more" href="/about/" data-appear>More about me</a>
               </div>
               <div className="about-rail">
                 <article data-appear>

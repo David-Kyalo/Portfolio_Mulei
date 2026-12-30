@@ -54,65 +54,6 @@ img, canvas { max-width: 100%; }
   to { transform: scaleX(1); }
 }
 
-.nav-wrap {
-  position: fixed;
-  top: 18px;
-  left: 50%;
-  z-index: 20;
-  width: min(720px, calc(100% - 28px));
-  transform: translateX(-50%);
-}
-.nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 10px 12px 10px 10px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: rgba(251, 250, 246, 0.86);
-  backdrop-filter: blur(12px);
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-}
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 0.75rem;
-}
-.nav-panel {
-  display: flex;
-  gap: 18px;
-  font-size: 0.95rem;
-}
-.nav-panel a { color: var(--muted); }
-.nav-panel a:hover, .nav-panel a:focus-visible { color: var(--ink); }
-.menu-button {
-  display: none;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--ink);
-}
-.menu-button span {
-  display: block;
-  width: 16px;
-  height: 1.5px;
-  margin: 4px auto;
-  background: var(--paper);
-}
-
 .hero {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -426,6 +367,7 @@ h2 { font-size: clamp(2.2rem, 4.5vw, 4rem); line-height: 1.02; }
 }
 .about-byline span { color: var(--muted); }
 .about-note { max-width: 46ch; margin: 16px 0 0; }
+.about-more { margin-top: 24px; }
 .about-portrait {
   position: relative;
   min-height: 520px;
@@ -573,17 +515,6 @@ h2 { font-size: clamp(2.2rem, 4.5vw, 4rem); line-height: 1.02; }
   .quote-mark { left: 16px; }
   .hero { padding-top: 108px; min-height: auto; }
   .hero-stage, .hero-stage canvas { min-height: 360px; height: 360px; }
-  .menu-button { display: block; }
-  .nav { position: relative; flex-wrap: wrap; }
-  .nav-panel {
-    display: none;
-    width: 100%;
-    flex-direction: column;
-    gap: 0;
-    padding-top: 8px;
-  }
-  .nav-panel.is-open { display: flex; }
-  .nav-panel a { padding: 12px 4px; border-top: 1px solid var(--line); }
 }
 
 @media (prefers-reduced-motion: reduce) {
