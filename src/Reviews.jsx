@@ -115,7 +115,7 @@ export default function Reviews() {
       <div className="reviews-stage">
         <p className="reviews-kicker">Reviews</p>
         <h1 id="reviews-title">The work,<br />in their words</h1>
-        {hasSamples && <p className="reviews-note">Sample cards. Real reviews will go here.</p>}
+        {hasSamples && <p className="reviews-note">Demo reviews. Names and roles are placeholders.</p>}
       </div>
       <div className="reviews-track">
         {reviews.map((review, index) => (

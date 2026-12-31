@@ -45,25 +45,25 @@ export const chapters = [
   },
 ]
 
-// Replace these samples with real reviews and remove `sample: true`.
+// Demo reviews. Replace these with real reviews and remove `sample: true`.
 // An optional `image` path replaces the generated pattern shown before a review.
 export const reviews = [
   {
-    quote: 'A short quote from someone you worked with goes here.',
-    name: 'Reviewer name',
-    role: 'Role and company',
+    quote: 'He documented every change as he went, so the next person could follow the system without guessing.',
+    name: 'Alex Rivera',
+    role: 'Operations Lead',
     sample: true,
   },
   {
-    quote: 'Use this card for what changed after the system went live.',
-    name: 'Reviewer name',
-    role: 'Role and company',
+    quote: 'After the service went live, I could see what was running and who could reach it, without having to ask.',
+    name: 'Sam Okello',
+    role: 'Product Manager',
     sample: true,
   },
   {
-    quote: 'This one can describe how the handover went for their team.',
-    name: 'Reviewer name',
-    role: 'Role and company',
+    quote: 'The handover notes were clear enough that our team could restore the setup ourselves.',
+    name: 'Jordan Hale',
+    role: 'Engineering Manager',
     sample: true,
   },
 ]
